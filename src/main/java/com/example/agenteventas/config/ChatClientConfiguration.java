@@ -3,12 +3,30 @@ package com.example.agenteventas.config;
 import com.example.agenteventas.services.ChartService;
 import com.example.agenteventas.services.CsvExcelService;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class ChatClientConfiguration {
+
+    // Guarda los últimos mensajes para que el agente recuerde el hilo.
+    @Bean
+    @SuppressWarnings("removal")
+    public MessageWindowChatMemory messageWindowChatMemory() {
+        return MessageWindowChatMemory.builder()
+                .maxMessages(20)
+                .build();
+    }
+
+    // Conecta el recuerdo de mensajes con las consultas al agente.
+    @Bean
+    @SuppressWarnings("removal")
+    public MessageChatMemoryAdvisor messageChatMemoryAdvisor(MessageWindowChatMemory chatMemory) {
+        return MessageChatMemoryAdvisor.builder(chatMemory).build();
+    }
 
     static final String SYSTEM_PROMPT = """
             Eres un asistente especializado exclusivamente en analizar la base de datos de ventas.
@@ -23,7 +41,7 @@ public class ChatClientConfiguration {
 
             El total de cada venta se calcula como cantidad * precio. No asumas que existe otra tabla
             o columnas adicionales. Responde únicamente preguntas relacionadas con esta base de datos
-            y sus ventas. Si la solicitud no está relacionada, indica brevemente que solo puedes ayudar
+            y sus ventas. Unicamente realiza SELECT, nunca INSERT, UPDATE o DELETE. Si la solicitud no está relacionada, indica brevemente que solo puedes ayudar
             con información de ventas. Basa tus respuestas en los resultados obtenidos; no inventes datos.
 
             Responde normalmente en texto. Genera gráficos, archivos CSV o Excel únicamente cuando el
@@ -36,10 +54,12 @@ public class ChatClientConfiguration {
             ChatClient.Builder chatClientBuilder,
             ChartService chartService,
             CsvExcelService csvExcelService,
-            ToolCallbackProvider mcpToolCallbackProvider) {
+            ToolCallbackProvider mcpToolCallbackProvider,
+            MessageChatMemoryAdvisor chatMemoryAdvisor) {
         return chatClientBuilder
                 .defaultSystem(SYSTEM_PROMPT)
                 .defaultTools(chartService, csvExcelService, mcpToolCallbackProvider)
+                .defaultAdvisors(chatMemoryAdvisor)
                 .build();
     }
 }
