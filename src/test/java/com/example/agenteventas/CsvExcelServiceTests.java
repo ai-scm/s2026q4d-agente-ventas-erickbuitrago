@@ -61,6 +61,7 @@ class CsvExcelServiceTests {
             assertEquals("Ventas", workbook.getSheetAt(0).getSheetName());
             assertEquals("Sede", workbook.getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
             assertEquals("1500000", workbook.getSheetAt(0).getRow(1).getCell(1).getStringCellValue());
+            assertEquals("Cali", workbook.getSheetAt(0).getRow(2).getCell(0).getStringCellValue());
         }
     }
 
@@ -107,13 +108,18 @@ class CsvExcelServiceTests {
                 "Ventas",
                 new ArrayList<>(List.of(
                         new ArrayList<>(List.of("Sede", "Ventas")),
-                        new ArrayList<>(List.of("Bogotá", "1500000")))));
+                        new ArrayList<>(List.of("Bogotá", "1500000")),
+                        new ArrayList<>(List.of("Cali", "975000")))));
         String csv = inspectionService.generateCsv(
                 new String[]{"Sede", "Ventas"},
                 List.of(new String[]{"Bogotá", "1500000"}, new String[]{"Cali", "975000"}));
 
         assertTrue(Files.isRegularFile(inspectionDirectory.resolve(excel)));
         assertTrue(Files.size(inspectionDirectory.resolve(excel)) > 0);
+        try (XSSFWorkbook workbook = new XSSFWorkbook(Files.newInputStream(inspectionDirectory.resolve(excel)))) {
+            assertEquals(3, workbook.getSheetAt(0).getPhysicalNumberOfRows());
+            assertEquals("Cali", workbook.getSheetAt(0).getRow(2).getCell(0).getStringCellValue());
+        }
         assertTrue(Files.isRegularFile(inspectionDirectory.resolve(csv)));
         assertTrue(Files.readString(inspectionDirectory.resolve(csv)).contains("Bogotá"));
     }
