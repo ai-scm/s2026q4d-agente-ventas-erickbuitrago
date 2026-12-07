@@ -39,8 +39,6 @@ set +a
 ./mvnw spring-boot:run
 ```
 
-Antes de usar `source`, pon entre comillas cualquier valor con espacios o caracteres especiales. En particular, `MCP_PG_ARGS` del ejemplo no se usa actualmente y contiene espacios: puedes quitar esa línea de tu `.env` o escribir su valor entre comillas.
-
 | Variable | Para qué sirve |
 |---|---|
 | `APP_OUTPUT_DIR` | Carpeta donde se guardan gráficos, CSV y XLSX. En el ejemplo es `output`; la aplicación usa ese valor por defecto si la variable no está definida. |
