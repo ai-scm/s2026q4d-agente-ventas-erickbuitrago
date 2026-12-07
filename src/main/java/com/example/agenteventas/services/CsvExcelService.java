@@ -35,7 +35,7 @@ public class CsvExcelService {
         this.outputDirectory = Path.of(outputDirectory);
     }
 
-    @Tool(name = "generateExcel", description = "Genera un archivo XLSX con las filas y celdas proporcionadas. Devuelve el nombre del archivo creado.")
+    @Tool(name = "generateExcel", description = "solo si te lo piden, genera un archivo XLSX con las filas y celdas proporcionadas. Devuelve el nombre del archivo creado.")
     public String generateExcel(
             @ToolParam(description = "Nombre de la hoja de cálculo") String sheetName,
             @ToolParam(description = "Filas de datos; cada lista interna contiene las celdas de una fila") ArrayList<ArrayList<String>> rows) {
@@ -62,7 +62,7 @@ public class CsvExcelService {
         return fileName;
     }
 
-    @Tool(name = "generateCsv", description = "Genera un archivo CSV con la línea indicada y las filas proporcionadas. Devuelve el nombre del archivo creado.")
+    @Tool(name = "generateCsv", description = "solo si te lo piden, genera un archivo CSV con la línea indicada y las filas proporcionadas. Devuelve el nombre del archivo creado.")
     public String generateCsv(
             @ToolParam(description = "Primera línea a escribir, normalmente los encabezados") String[] nextLine,
             @ToolParam(description = "Filas adicionales del CSV; cada arreglo representa una fila") List<String[]> allLines) {

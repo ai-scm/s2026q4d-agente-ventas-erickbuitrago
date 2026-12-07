@@ -38,7 +38,7 @@ public class ChartService {
         this.outputDirectory = Path.of(outputDirectory);
     }
 
-    @Tool(name = "generateBarChart", description = "Genera un gráfico de barras PNG con valores, categorías y nombre de serie especificados. Devuelve el nombre del archivo creado en output.")
+    @Tool(name = "generateBarChart", description = "solo si te lo piden, genera un gráfico de barras PNG con valores, categorías y nombre de serie especificados. Devuelve el nombre del archivo creado en output.")
     public String generateBarChart(
             @ToolParam(description = "Valores numéricos del eje Y, uno por cada categoría") ArrayList<Double> values,
             @ToolParam(description = "Categorías del eje X, una por cada valor") ArrayList<String> categories,
@@ -58,7 +58,7 @@ public class ChartService {
         return writeChart(chart, "bar-chart");
     }
 
-    @Tool(name = "generateLineChart", description = "Genera un gráfico de líneas PNG a partir de valores, categorías y nombre de serie. Devuelve el nombre del archivo creado.")
+    @Tool(name = "generateLineChart", description = "solo si te lo piden, genera un gráfico de líneas PNG a partir de valores, categorías y nombre de serie. Devuelve el nombre del archivo creado.")
     public String generateLineChart(
             @ToolParam(description = "Valores numéricos del eje Y, uno por cada categoría") ArrayList<Double> values,
             @ToolParam(description = "Categorías del eje X, una por cada valor") ArrayList<String> categories,
@@ -78,7 +78,7 @@ public class ChartService {
         return writeChart(chart, "line-chart");
     }
 
-    @Tool(name = "generatePieChart", description = "Genera un gráfico circular PNG a partir de valores y categorías. La serie se usa como título del gráfico. Devuelve el nombre del archivo creado.")
+    @Tool(name = "generatePieChart", description = "solo si te lo piden, genera un gráfico circular PNG a partir de valores y categorías. La serie se usa como título del gráfico. Devuelve el nombre del archivo creado.")
     public String generatePieChart(
             @ToolParam(description = "Valores positivos de cada sección") ArrayList<Double> values,
             @ToolParam(description = "Categorías que identifican cada sección") ArrayList<String> categories,
