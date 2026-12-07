@@ -2,15 +2,23 @@ package com.example.agenteventas.config;
 
 import com.example.agenteventas.services.ChartService;
 import com.example.agenteventas.services.CsvExcelService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
+import org.springframework.ai.support.ToolCallbacks;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.Arrays;
+
 @Configuration
 public class ChatClientConfiguration {
+
+    private static final Logger log = LoggerFactory.getLogger(ChatClientConfiguration.class);
 
     // Guarda los últimos mensajes para que el agente recuerde el hilo.
     @Bean
@@ -56,10 +64,59 @@ public class ChatClientConfiguration {
             CsvExcelService csvExcelService,
             ToolCallbackProvider mcpToolCallbackProvider,
             MessageChatMemoryAdvisor chatMemoryAdvisor) {
+        ToolCallback[] mcpCallbacks = mcpToolCallbackProvider.getToolCallbacks();
+        ToolCallback[] appCallbacks = ToolCallbacks.from(chartService, csvExcelService);
+
+        log.info("System prompt ofrecido al modelo:\n{}", SYSTEM_PROMPT);
+        log.info("Herramientas de la aplicación ofrecidas al modelo: {}",
+                Arrays.stream(appCallbacks).map(ChatClientConfiguration::describeTool).toList());
+        log.info("Herramientas MCP ofrecidas al modelo: {}",
+                Arrays.stream(mcpCallbacks).map(ChatClientConfiguration::describeTool).toList());
+
         return chatClientBuilder
                 .defaultSystem(SYSTEM_PROMPT)
-                .defaultTools(chartService, csvExcelService, mcpToolCallbackProvider)
+                .defaultTools(chartService, csvExcelService, loggingToolCallbackProvider(mcpToolCallbackProvider))
                 .defaultAdvisors(chatMemoryAdvisor)
                 .build();
+    }
+
+    private static String describeTool(ToolCallback callback) {
+        var definition = callback.getToolDefinition();
+        return definition.name() + ": " + definition.description()
+                + " | parámetros: " + definition.inputSchema();
+    }
+
+    private static ToolCallbackProvider loggingToolCallbackProvider(ToolCallbackProvider delegate) {
+        return () -> Arrays.stream(delegate.getToolCallbacks())
+                .map(ChatClientConfiguration::loggingToolCallback)
+                .toArray(ToolCallback[]::new);
+    }
+
+    private static ToolCallback loggingToolCallback(ToolCallback delegate) {
+        return new ToolCallback() {
+            @Override
+            public org.springframework.ai.tool.definition.ToolDefinition getToolDefinition() {
+                return delegate.getToolDefinition();
+            }
+
+            @Override
+            public org.springframework.ai.tool.metadata.ToolMetadata getToolMetadata() {
+                return delegate.getToolMetadata();
+            }
+
+            @Override
+            public String call(String toolInput) {
+                log.info("Invocación de herramienta MCP '{}', argumentos: {}",
+                        getToolDefinition().name(), toolInput);
+                return delegate.call(toolInput);
+            }
+
+            @Override
+            public String call(String toolInput, org.springframework.ai.chat.model.ToolContext toolContext) {
+                log.info("Invocación de herramienta MCP '{}', argumentos: {}",
+                        getToolDefinition().name(), toolInput);
+                return delegate.call(toolInput, toolContext);
+            }
+        };
     }
 }

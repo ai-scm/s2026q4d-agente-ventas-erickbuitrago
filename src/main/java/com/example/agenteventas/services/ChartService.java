@@ -10,6 +10,8 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -22,6 +24,7 @@ import java.util.UUID;
 @Service
 public class ChartService {
 
+    private static final Logger log = LoggerFactory.getLogger(ChartService.class);
     private static final int CHART_WIDTH = 800;
     private static final int CHART_HEIGHT = 600;
 
@@ -43,6 +46,8 @@ public class ChartService {
             @ToolParam(description = "Valores numéricos del eje Y, uno por cada categoría") ArrayList<Double> values,
             @ToolParam(description = "Categorías del eje X, una por cada valor") ArrayList<String> categories,
             @ToolParam(description = "Nombre de la serie del conjunto de datos") String series) {
+        log.info("Invocación de herramienta 'generateBarChart', values={}, categories={}, series={}",
+                values, categories, series);
         validateInput(values, categories, series);
 
         DefaultCategoryDataset dataset = datasetProvider.getObject();
@@ -63,6 +68,8 @@ public class ChartService {
             @ToolParam(description = "Valores numéricos del eje Y, uno por cada categoría") ArrayList<Double> values,
             @ToolParam(description = "Categorías del eje X, una por cada valor") ArrayList<String> categories,
             @ToolParam(description = "Nombre de la serie del conjunto de datos y título del gráfico") String series) {
+        log.info("Invocación de herramienta 'generateLineChart', values={}, categories={}, series={}",
+                values, categories, series);
         validateInput(values, categories, series);
 
         DefaultCategoryDataset dataset = datasetProvider.getObject();
@@ -83,6 +90,8 @@ public class ChartService {
             @ToolParam(description = "Valores positivos de cada sección") ArrayList<Double> values,
             @ToolParam(description = "Categorías que identifican cada sección") ArrayList<String> categories,
             @ToolParam(description = "Nombre de la serie y título del gráfico") String series) {
+        log.info("Invocación de herramienta 'generatePieChart', values={}, categories={}, series={}",
+                values, categories, series);
         validateInput(values, categories, series);
         if (values.stream().anyMatch(value -> value < 0)
                 || values.stream().allMatch(value -> value == 0)) {
@@ -115,6 +124,7 @@ public class ChartService {
         } catch (IOException e) {
             throw new IllegalStateException("No se pudo guardar el gráfico en " + chartFile, e);
         }
+        log.info("Archivo de gráfico generado: {}", fileName);
         return fileName;
     }
 

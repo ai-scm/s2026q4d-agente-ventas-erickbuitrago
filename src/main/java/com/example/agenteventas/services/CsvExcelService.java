@@ -9,6 +9,8 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -16,12 +18,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
 @Service
 public class CsvExcelService {
 
+    private static final Logger log = LoggerFactory.getLogger(CsvExcelService.class);
     private final ObjectProvider<XSSFWorkbook> workbookProvider;
     private final ObjectProvider<CSVWriter> csvWriterProvider;
     private final Path outputDirectory;
@@ -39,6 +43,7 @@ public class CsvExcelService {
     public String generateExcel(
             @ToolParam(description = "Nombre de la hoja de cálculo") String sheetName,
             @ToolParam(description = "Filas de datos; cada lista interna contiene las celdas de una fila") ArrayList<ArrayList<String>> rows) {
+        log.info("Invocación de herramienta 'generateExcel', sheetName={}, rows={}", sheetName, rows);
         validateSheet(sheetName, rows);
         createOutputDirectory();
 
@@ -59,6 +64,7 @@ public class CsvExcelService {
         } catch (IOException e) {
             throw new IllegalStateException("No se pudo crear el archivo Excel en " + file, e);
         }
+        log.info("Archivo Excel generado: {}", fileName);
         return fileName;
     }
 
@@ -66,6 +72,8 @@ public class CsvExcelService {
     public String generateCsv(
             @ToolParam(description = "Primera línea a escribir, normalmente los encabezados") String[] nextLine,
             @ToolParam(description = "Filas adicionales del CSV; cada arreglo representa una fila") List<String[]> allLines) {
+        log.info("Invocación de herramienta 'generateCsv', nextLine={}, allLines={}",
+                Arrays.toString(nextLine), allLines == null ? null : allLines.stream().map(Arrays::toString).toList());
         if (nextLine == null || allLines == null) {
             throw new IllegalArgumentException("La primera línea y la lista de filas no pueden ser nulas.");
         }
@@ -80,6 +88,7 @@ public class CsvExcelService {
         } catch (IOException e) {
             throw new IllegalStateException("No se pudo crear el archivo CSV en " + file, e);
         }
+        log.info("Archivo CSV generado: {}", fileName);
         return fileName;
     }
 
